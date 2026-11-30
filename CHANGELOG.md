@@ -2,6 +2,15 @@
 
 All notable changes to `ssl-certificate` will be documented in this file
 
+## 2.8.0 - 2026-11-30
+
+### What changed
+
+- Add `Downloader::withCaPath(?string $caPath): self` to verify certificates using a hashed CA certificate directory, by @mattiasgeniar in https://github.com/spatie/ssl-certificate/pull/202.
+- The option can be combined with `withCaFile()`. Leaving it unset, or calling `withCaPath(null)`, preserves the existing default trust behavior.
+
+**Full changelog**: https://github.com/spatie/ssl-certificate/compare/2.7.1...2.8.0
+
 ## 2.7.1 - 2026-11-23
 
 ### What's Changed
