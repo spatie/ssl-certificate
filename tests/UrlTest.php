@@ -36,3 +36,14 @@ it('can parse really long paths', function () {
 
     expect($url->getHostName())->toEqual('random.host');
 });
+
+it('converts an internationalized host name to its ascii form', function () {
+    expect((new Url('bücher.de'))->getHostName())->toEqual('xn--bcher-kva.de')
+        ->and((new Url('https://münchen.de/path'))->getHostName())->toEqual('xn--mnchen-3ya.de');
+});
+
+it('normalizes the host name of a long url', function () {
+    $url = new Url('https://WWW.Spatie.be/blog/2026/12/02/a-fairly-long-article-slug-here');
+
+    expect($url->getHostName())->toEqual('www.spatie.be');
+});
