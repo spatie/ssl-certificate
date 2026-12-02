@@ -16,10 +16,6 @@ class Url
             $url = "https://{$url}";
         }
 
-        if (function_exists('idn_to_ascii') && strlen($url) < 61) {
-            $url = idn_to_ascii($url, IDNA_DEFAULT, INTL_IDNA_VARIANT_UTS46);
-        }
-
         if (! $this->isValidUrl($url)) {
             throw InvalidUrl::couldNotValidate($url);
         }
@@ -30,6 +26,16 @@ class Url
 
         if (! isset($this->parsedUrl['host'])) {
             throw InvalidUrl::couldNotDetermineHost($this->url);
+        }
+
+        // Convert only the host name: passing the whole url to idn_to_ascii()
+        // turns "https://bücher.de" into a different, wrong host.
+        if (function_exists('idn_to_ascii')) {
+            $asciiHost = idn_to_ascii($this->parsedUrl['host'], IDNA_DEFAULT, INTL_IDNA_VARIANT_UTS46);
+
+            if ($asciiHost !== false) {
+                $this->parsedUrl['host'] = $asciiHost;
+            }
         }
     }
 
