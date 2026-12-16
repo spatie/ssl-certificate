@@ -2,6 +2,16 @@
 
 All notable changes to `ssl-certificate` will be documented in this file
 
+## 2.8.1 - 2026-12-16
+
+### What changed
+
+- Fix internationalized domain names by converting only the URL host to ASCII, by @mokshupadhyay in https://github.com/spatie/ssl-certificate/pull/203. URLs such as `https://münchen.de/path` now use the correct `xn--mnchen-3ya.de` host.
+- Normalize hosts in long URLs while preserving custom ports, IPv6 literals, and hosts that cannot be converted.
+- Expand URL regression tests and restore Carbon 2 compatibility CI with CI-only exceptions for three known advisories. Consumer dependency settings remain unchanged.
+
+**Full changelog**: https://github.com/spatie/ssl-certificate/compare/2.8.0...2.8.1
+
 ## 2.8.0 - 2026-11-30
 
 ### What changed
