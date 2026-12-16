@@ -27,6 +27,16 @@ jobs:
                     extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, sqlite, pdo_sqlite, bcmath, soap, intl, gd, exif, iconv, imagick
                     coverage: none
 
+            -   name: Allow known Carbon 2 advisories for compatibility tests only
+                if: matrix.carbon == '^2.68.1'
+                run: >-
+                  composer config --json policy.advisories.ignore-id
+                  '{
+                    "PKSA-f7y1-63y2-26n7": {"on-audit": false, "reason": "Compatibility tests only; this package does not use translated format strings."},
+                    "PKSA-4m8w-st5d-6d84": {"on-audit": false, "reason": "Compatibility tests only; this package does not parse CarbonInterval strings."},
+                    "PKSA-csyb-yc4p-mnbs": {"on-audit": false, "reason": "Compatibility tests only; this package does not set a Carbon locale."}
+                  }'
+
             -   name: Install dependencies
                 run: |
                   composer require "nesbot/carbon:${{ matrix.carbon }}" --no-interaction --no-update
