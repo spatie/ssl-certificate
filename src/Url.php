@@ -28,8 +28,6 @@ class Url
             throw InvalidUrl::couldNotDetermineHost($this->url);
         }
 
-        // Convert only the host name: passing the whole url to idn_to_ascii()
-        // turns "https://bücher.de" into a different, wrong host.
         if (function_exists('idn_to_ascii')) {
             $asciiHost = idn_to_ascii($this->parsedUrl['host'], IDNA_DEFAULT, INTL_IDNA_VARIANT_UTS46);
 
