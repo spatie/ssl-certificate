@@ -265,15 +265,17 @@ class SslCertificate
      */
     protected function normalizeIpAddress(string $host): string
     {
+        $address = $host;
+
         if (starts_with($host, '[') && ends_with($host, ']')) {
-            $host = substr($host, 1, -1);
+            $address = substr($host, 1, -1);
         }
 
-        if (! filter_var($host, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6)) {
+        if (! filter_var($address, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6)) {
             return $host;
         }
 
-        return inet_ntop(inet_pton($host));
+        return inet_ntop(inet_pton($address));
     }
 
     protected function wildcardHostCoversHost(string $wildcardHost, string $host): bool
