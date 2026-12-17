@@ -254,6 +254,29 @@ it('correctly compares uppercase domain names', function () {
         ->and($this->certificate->appliesToUrl('www.spatie.be'))->toBeTrue();
 });
 
+it('can determine if the certificate applies to an ip address', function (string $url, bool $applies) {
+    $rawCertificateFields = json_decode(
+        file_get_contents(__DIR__.'/stubs/certificateWithUppercaseDomains.json'),
+        true
+    );
+
+    // As openssl_x509_parse() prints them
+    $rawCertificateFields['extensions']['subjectAltName'] = 'DNS:spatie.be, IP Address:192.0.2.1, IP Address:2001:DB8:0:0:0:0:0:1';
+
+    $this->certificate = new SslCertificate($rawCertificateFields);
+
+    expect($this->certificate->appliesToUrl($url))->toBe($applies);
+})->with([
+    ['192.0.2.1', true],
+    ['https://192.0.2.1', true],
+    ['2001:db8::1', true],
+    ['2001:DB8:0:0:0:0:0:1', true],
+    ['[2001:db8::1]', true],
+    ['https://[2001:db8::1]:8443/path', true],
+    ['192.0.2.2', false],
+    ['2001:db8::2', false],
+]);
+
 it('correctly identifies pre certificates', function () {
     $rawCertificateFieldsNormalCertificate = json_decode(
         file_get_contents(__DIR__.'/stubs/spatieCertificateFields.json'),

@@ -241,10 +241,12 @@ class SslCertificate
             $host = (new Url($url))->getHostName();
         }
 
+        $host = $this->normalizeIpAddress($host);
+
         $certificateHosts = $this->getDomains();
 
         foreach ($certificateHosts as $certificateHost) {
-            $certificateHost = str_replace('ip address:', '', strtolower($certificateHost));
+            $certificateHost = $this->normalizeIpAddress(str_replace('ip address:', '', strtolower($certificateHost)));
             if ($host === $certificateHost) {
                 return true;
             }
@@ -255,6 +257,23 @@ class SslCertificate
         }
 
         return false;
+    }
+
+    /**
+     * OpenSSL prints an IPv6 address in full (2001:DB8:0:0:0:0:0:1) and a URL brackets it
+     * ([2001:db8::1]), so IPv6 addresses are compared in their compressed form.
+     */
+    protected function normalizeIpAddress(string $host): string
+    {
+        if (starts_with($host, '[') && ends_with($host, ']')) {
+            $host = substr($host, 1, -1);
+        }
+
+        if (! filter_var($host, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6)) {
+            return $host;
+        }
+
+        return inet_ntop(inet_pton($host));
     }
 
     protected function wildcardHostCoversHost(string $wildcardHost, string $host): bool
