@@ -37,7 +37,7 @@ $certificate->getSignatureAlgorithm(); // returns the signature algorithm
 
 #### Downloading invalid certificate
 
-If you want to download certificates even if they are invalid (for example, if they are expired), you can pass a `$verifyCertificate` boolean to `SslCertificate::createFromHostname()` as the third argument, for example:
+If you want to download certificates even if they are invalid (for example, if they are expired), you can pass a `$verifyCertificate` boolean to `SslCertificate::createForHostName()` as the third argument, for example:
 
 ```
 $certificate = SslCertificate::createForHostName('expired.badssl.com', $timeoutInSeconds, false);
@@ -175,7 +175,7 @@ $certificate->getSubjectOrganization(); // returns "Spatie BVBA"
 A certificate can cover multiple (sub)domains. Here's how to get them.
 
 ```php
-$certificate->getAdditionalDomains(); // returns ["spatie.be", "www.spatie.be]
+$certificate->getAdditionalDomains(); // returns ["spatie.be", "www.spatie.be"]
 ```
 
 A domain name return with this method can start with `*` meaning it is valid for all subdomains of that domain.
