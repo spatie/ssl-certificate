@@ -254,6 +254,44 @@ it('correctly compares uppercase domain names', function () {
         ->and($this->certificate->appliesToUrl('www.spatie.be'))->toBeTrue();
 });
 
+it('can determine if the certificate applies to an ip address', function (string $subjectAltName, string $url, bool $applies) {
+    $rawCertificateFields = $this->certificate->getRawCertificateFields();
+    $rawCertificateFields['subject']['CN'] = 'unrelated.example';
+    $rawCertificateFields['extensions']['subjectAltName'] = $subjectAltName;
+
+    $this->certificate = new SslCertificate($rawCertificateFields);
+
+    expect($this->certificate->appliesToUrl($url))->toBe($applies)
+        ->and($this->certificate->isValid($url))->toBe($applies);
+})->with([
+    ['IP Address:192.0.2.1', '192.0.2.1', true],
+    ['IP Address:192.0.2.1', 'https://192.0.2.1:8443/path', true],
+    ['IP Address:2001:DB8:0:0:0:0:0:1', '2001:db8::1', true],
+    ['IP Address:2001:DB8:0:0:0:0:0:1', '2001:0dB8:0000:0000:0000:0000:0000:0001', true],
+    ['IP Address:2001:DB8:0:0:0:0:0:1', '[2001:db8::1]', true],
+    ['IP Address:2001:DB8:0:0:0:0:0:1', 'https://[2001:dB8::1]:8443/path', true],
+    ['IP Address:0:0:0:0:0:0:0:1', '::1', true],
+    ['IP Address:0:0:0:0:0:FFFF:C000:201', '::ffff:192.0.2.1', true],
+    ['IP Address:192.0.2.1', '192.0.2.2', false],
+    ['IP Address:2001:DB8:0:0:0:0:0:1', '2001:db8::2', false],
+    ['IP Address:192.0.2.1', '::ffff:192.0.2.1', false],
+    ['IP Address:0:0:0:0:0:FFFF:C000:201', '192.0.2.1', false],
+    ['IP Address:2001:DB8:0:0:0:0:0:1', 'spatie.be', false],
+    ['IP Address:192.0.2.1', '192.0.2.1.example.com', false],
+    ['IP Address:192.0.2.1', '192.0.2.10', false],
+    ['IP Address:2001:DB8:0:0:0:0:0:1', '2001:db8::10', false],
+    ['IP Address:2001:DB8:0:0:0:0:0:1', 'https://[2001:db8::2]/2001:db8::1', false],
+    ['IP Address:2001:DB8:0:0:0:0:0:1', 'https://[2001:db8::1]@example.com', false],
+    ['IP Address:2001:DB8:0:0:0:0:0:1', 'https://[2001:db8::1%25eth0]', false],
+    ['DNS:spatie.be', 'spatie.be', true],
+    ['DNS:SPATIE.BE', 'https://SPATIE.BE/path', true],
+    ['DNS:*.spatie.be', 'www.spatie.be', true],
+    ['DNS:*.spatie.be', 'spatie.be', false],
+    ['DNS:spatie.be', 'spatie.be.example.com', false],
+    ['DNS:spatie.be', '[spatie.be]', false],
+    ['IP Address:192.0.2.1', '[192.0.2.1]', false],
+]);
+
 it('correctly identifies pre certificates', function () {
     $rawCertificateFieldsNormalCertificate = json_decode(
         file_get_contents(__DIR__.'/stubs/spatieCertificateFields.json'),
