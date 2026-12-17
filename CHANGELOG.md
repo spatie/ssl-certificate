@@ -2,6 +2,16 @@
 
 All notable changes to `ssl-certificate` will be documented in this file
 
+## 2.8.2 - 2026-12-17
+
+### What changed
+
+- Match equivalent IPv6 addresses in certificate subject alternative names, including compressed, expanded, mixed-case and bracketed URL forms, by @codemaster844 in https://github.com/spatie/ssl-certificate/pull/204.
+- Keep hostname and IPv4 matching unchanged. Brackets are removed only around valid IPv6 addresses, and IPv4-mapped IPv6 addresses remain distinct from IPv4 addresses.
+- Add regression coverage for mismatched addresses, partial matches and URL host boundaries through both `appliesToUrl()` and `isValid()`.
+
+**Full changelog**: https://github.com/spatie/ssl-certificate/compare/2.8.1...2.8.2
+
 ## 2.8.1 - 2026-12-16
 
 ### What changed
